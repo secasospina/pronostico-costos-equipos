@@ -14,7 +14,7 @@ La empresa no solo necesita saber cuánto costarán los equipos en los próximos
 
 Para resolver el caso se contó con cuatro archivos de precios diarios: las materias primas X, Y y Z, y el histórico de precios del Equipo 1 y el Equipo 2, entre enero de 2010 y agosto de 2023. La materia prima X tiene datos posteriores a esa fecha, que se usaron para validar la proyección con valores reales.
 
-Como resultado se entregan: el análisis exploratorio de los datos, un modelo que identifica qué materias primas explican el precio de cada equipo, la proyección de costos a 6 meses con un escenario esperado, uno bajo y uno alto, un agente de IA que responde preguntas combinando la proyección con noticias actuales del mercado, y una propuesta de arquitectura en Azure para llevar la solución a producción.
+Como resultado se entregan: el análisis exploratorio de los datos, un modelo que identifica qué materias primas explican el precio de cada equipo, la proyección de costos a 6 meses con un escenario esperado, uno bajo y uno alto, un agente de IA que responde preguntas combinando la proyección con noticias actuales del mercado (publicado en Azure: [https://agente-costos-sebastian-hdepgwexgpc9f5bj.westus3-01.azurewebsites.net](https://agente-costos-sebastian-hdepgwexgpc9f5bj.westus3-01.azurewebsites.net)), y una propuesta de arquitectura en Azure para llevar la solución a producción.
 
 ## 2. Supuestos
 
@@ -99,7 +99,7 @@ Las decisiones técnicas fueron estas:
 | Modelo de lenguaje | Gemini (gemini-3.5-flash-lite, con gemini-3.1-flash-lite de respaldo) | Plan gratuito, soporta function calling y respondió de forma rápida y estable; el modelo flash llegó a tardar hasta 59 segundos por saturación |
 | Herramientas | `consultar_proyeccion`, `consultar_modelo` y `buscar_contexto_mercado` | Las dos primeras leen los resultados guardados en `reports/`; la tercera busca noticias recientes en Google News |
 | Noticias | Feed RSS de Google News (titulares, medio y fecha) | La búsqueda integrada de Gemini no está disponible en el plan gratuito; el agente trabaja con los titulares, no con el texto completo de los artículos |
-| Interfaz | Chat en Streamlit (`app.py`) | Permite probar el agente desde el navegador, con las fuentes consultadas y sus enlaces |
+| Interfaz | Chat en Streamlit (`app.py`), publicado en Azure App Service | Cualquier persona puede probar el agente desde el navegador, sin instalar nada, con las fuentes consultadas y sus enlaces |
 | Robustez | Reintentos ante errores temporales (429, 500, 503) y modelo de respaldo | El agente sigue respondiendo aunque el servicio se sature |
 | Seguridad | API key en un archivo `.env` ignorado por git | La clave nunca se sube al repositorio |
 
@@ -122,6 +122,16 @@ Propuse la arquitectura en Azure porque DataKnow es partner de Microsoft, y porq
 | Transversal | Azure Key Vault, Azure Monitor, GitHub Actions | Secretos, alertas si algo falla y despliegue automático del código |
 
 Power BI y el agente leen de la misma capa Gold, así los dos muestran siempre los mismos números. En producción cambiaría Gemini por Azure OpenAI, para que los datos de la empresa no salgan de su nube. Ese cambio es pequeño, porque el agente está separado en `src/agente.py`.
+
+**Lo que implementé de esta arquitectura.** No quise dejar la nube solo en el diagrama, así que monté la parte del agente:
+
+- El agente está publicado en **Azure App Service** (plan Básico B1, Linux, Python 3.12) y se puede usar desde este enlace: [https://agente-costos-sebastian-hdepgwexgpc9f5bj.westus3-01.azurewebsites.net](https://agente-costos-sebastian-hdepgwexgpc9f5bj.westus3-01.azurewebsites.net)
+- El despliegue es continuo con **GitHub Actions**: cada vez que hago `git push` a la rama `main`, GitHub instala las librerías y vuelve a publicar la app sola.
+- La clave de Gemini está guardada como variable de entorno en Azure, no en el código. Es una versión más simple de lo que haría Key Vault en la arquitectura completa.
+
+El resto de componentes (Data Factory, Data Lake, Databricks, Azure ML, Power BI, Key Vault y Monitor) quedan como propuesta para la fase de producción. Por ahora el agente lee la proyección desde los archivos de `reports/` que van en el repositorio, y no desde un Data Lake.
+
+Publicarlo no fue tan directo como esperaba. Las suscripciones nuevas de Azure venían con cupo 0 para App Service, aunque la página de cuotas mostraba un límite de 30. Tuve que registrar el proveedor de recursos (`Microsoft.Web`), probar varias regiones y grupos de recursos, y en algunos intentos la región no tenía capacidad disponible, hasta que logré crear la app. Me quedó claro que en la nube no basta con tener el código listo: también hay que entender cupos, regiones y permisos.
 
 ## 4. Resultados del análisis de los datos y los modelos
 
@@ -333,13 +343,12 @@ En el modelo y la proyección:
 En ingeniería y producción:
 
 - Montar la arquitectura en Azure para que la ingesta, el reentrenamiento y la proyección se actualicen solos cada mes.
-- Pasar la lógica de los notebooks a scripts y un pipeline, con pruebas automáticas (pytest) y CI/CD con GitHub Actions.
-- Dejar en `requirements.txt` solo las dependencias directas del proyecto.
+- Pasar la lógica de los notebooks a scripts y un pipeline, y agregar pruebas automáticas (pytest) al flujo de GitHub Actions que ya publica el agente, para que no se publique nada que falle.
 
 En el agente de IA:
 
-- Publicarlo (en Streamlit Community Cloud o Azure App Service) para que se pueda usar desde un enlace.
-- Cambiar a Azure OpenAI en producción.
+- Cambiar Gemini por Azure OpenAI y guardar la clave en Key Vault, para que todo quede dentro de Azure.
+- Que lea la proyección desde la capa Gold del Data Lake en vez de los archivos del repositorio, para que se actualice solo cada mes.
 - Agregarle una herramienta para simular escenarios, que responda preguntas como *"¿qué pasa con el Equipo 1 si Y sube 10%?"*, y otra que compare el precio de un proveedor con el precio de referencia.
 - Evaluar sus respuestas con un conjunto de preguntas de prueba, para medir qué tan preciso es.
 

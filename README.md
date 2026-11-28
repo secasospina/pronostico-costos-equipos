@@ -2,6 +2,8 @@
 
 Análisis y proyección del costo de dos equipos de construcción a partir del precio de sus materias primas (X, Y y Z), con un agente de IA que responde preguntas combinando la proyección con noticias actuales del mercado, y una propuesta de arquitectura en Azure.
 
+**🔗 Prueba el agente en línea:** [https://agente-costos-sebastian-hdepgwexgpc9f5bj.westus3-01.azurewebsites.net](https://agente-costos-sebastian-hdepgwexgpc9f5bj.westus3-01.azurewebsites.net) (publicado en Azure App Service).
+
 ## Descripción del caso
 
 Una empresa de construcción que está planificando un proyecto necesita estimar el costo de dos equipos (Equipo 1 y Equipo 2), cuyos precios han sido muy volátiles. El proyecto responde:
@@ -119,15 +121,17 @@ Se abre un chat en el navegador. Ejemplos de preguntas:
 
 El agente decide qué herramienta usar (la proyección, los resultados del modelo o las noticias de Google News), recuerda la conversación y muestra las fuentes consultadas. Usa el plan gratuito de Gemini; puede pasar a un plan de pago sin cambiar el código.
 
-## Arquitectura propuesta en Azure
+## Arquitectura en Azure
 
 ![Arquitectura propuesta en Azure](docs/arquitectura_azure.png)
 
 Propuesta para llevar la solución a producción con actualización mensual automática: Data Factory trae los datos, Data Lake los guarda en capas Bronze, Silver y Gold (equivalentes a `data/raw`, `data/processed` y `reports/`), Databricks procesa y entrena, Azure Machine Learning registra cada versión del modelo, y los resultados se exponen en Power BI y en el agente (App Service + Azure OpenAI). El diagrama editable está en `docs/arquitectura_azure.drawio`.
 
+**Lo que ya está implementado:** el agente está publicado en **Azure App Service** (Linux, Python 3.12) y se actualiza solo con **GitHub Actions** cada vez que hago `git push` a `main`. La clave de Gemini está como variable de entorno en Azure, no en el código. El resto de componentes (Data Factory, Data Lake, Databricks, Azure ML, Power BI) quedan como propuesta para producción.
+
 ## Tecnologías
 
-Python · pandas · statsmodels (regresión OLS y suavizado exponencial ETS) · scikit-learn · matplotlib · seaborn · Gemini API (google-genai) · Streamlit · draw.io
+Python · pandas · statsmodels (regresión OLS y suavizado exponencial ETS) · scikit-learn · matplotlib · seaborn · Gemini API (google-genai) · Streamlit · Azure App Service · GitHub Actions · draw.io
 
 ## Autor
 
