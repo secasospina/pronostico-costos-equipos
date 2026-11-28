@@ -57,7 +57,8 @@ pronostico-costos-equipos/
 │   └── resultados_modelo.json
 ├── docs/                     # Diagrama de arquitectura en Azure
 ├── app.py                    # Interfaz de chat del agente (Streamlit)
-├── requirements.txt          # Librerías del proyecto, con versiones fijas
+├── requirements.txt          # Librerías del agente (las que instala Azure), con versiones fijas
+├── requirements-notebooks.txt # Librerías adicionales para los notebooks
 └── README.md
 ```
 
@@ -76,7 +77,7 @@ cd pronostico-costos-equipos
 
 python3.13 -m venv .venv
 source .venv/bin/activate        # En Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements-notebooks.txt   # incluye también requirements.txt
 ```
 
 ### 3. Configurar la API key

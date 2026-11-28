@@ -1,0 +1,8 @@
+# Librerías adicionales para ejecutar los notebooks de análisis.
+-r requirements.txt
+ipykernel==7.4.0
+matplotlib==3.11.2
+numpy==2.5.5
+scikit-learn==1.9.1
+seaborn==0.13.2
+statsmodels==0.15.0
