@@ -11,7 +11,7 @@ Una empresa de construcción que está planificando un proyecto necesita estimar
 1. ¿Qué materias primas explican el precio de cada equipo y cuáles son ruido?
 2. ¿Cuánto costarán los equipos en los próximos meses, con qué rango y hasta qué horizonte es confiable proyectar?
 
-El análisis completo está en el **[informe](reports/informe.md)**.
+El análisis completo está en el **[informe](reports/informe.md)** (también en [PDF](reports/informe_prueba_tecnica_sebastian_castano.pdf)), y el resumen para presentar en la **[presentación](reports/presentacion_prueba_tecnica_sebastian_castano.pptx)**.
 
 ## Resultados principales
 
@@ -55,6 +55,8 @@ pronostico-costos-equipos/
 ├── reports/
 │   ├── figures/              # Gráficas generadas
 │   ├── informe.md            # Informe de la prueba
+│   ├── informe_prueba_tecnica_sebastian_castano.pdf    # Informe en PDF
+│   ├── presentacion_prueba_tecnica_sebastian_castano.pptx  # Presentación (10 diapositivas)
 │   ├── proyeccion_costos_equipos.csv
 │   └── resultados_modelo.json
 ├── docs/                     # Diagrama de arquitectura en Azure
